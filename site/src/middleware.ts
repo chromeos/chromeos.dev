@@ -23,13 +23,17 @@ const postprocess: MiddlewareResponseHandler = async (
   const ext = extname(url.pathname);
   if (ext === '' || ext === '.html') {
     const response = await next();
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('text/html')) {
+      return response;
+    }
 
     const html = await response.text();
 
     const processed = await posthtml.process(html);
 
     return new Response(processed.html, {
-      status: 200,
+      status: response.status,
       headers: response.headers,
     });
   }
@@ -48,6 +52,11 @@ const redirect: MiddlewareResponseHandler = async (
 ) => {
   const url = new URL(request.url);
   const { pathname } = url;
+
+  // Block Astro's default /_image route
+  if (pathname === '/_image' || pathname.startsWith('/_image/')) {
+    return new Response('Not Found', { status: 404 });
+  }
 
   const redirect = new URL(site.href);
   redirect.hash = url.hash;

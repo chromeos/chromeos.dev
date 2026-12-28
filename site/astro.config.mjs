@@ -51,7 +51,7 @@ export default defineConfig({
     mode: 'middleware',
   }),
   image: {
-    endpoint: 'astro/assets/endpoint/generic',
+    endpoint: './lib/disabled-image-endpoint.ts',
   },
   integrations: [
     svelte(),
